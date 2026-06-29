@@ -1,0 +1,8 @@
+{
+  "name": "drafter",
+  "description": "Converts a JSON list of action items into a concise Slack follow-up message.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": [],
+  "visibility": "POD",
+  "permissions": { "grants": [] }
+}

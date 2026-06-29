@@ -1,0 +1,14 @@
+{
+  "name": "meetings",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    { "name": "title",        "type": "TEXT", "required": true,  "max_length": 240 },
+    { "name": "participants", "type": "TEXT", "required": false, "max_length": 500 },
+    { "name": "transcript",   "type": "TEXT", "required": true  },
+    { "name": "status",       "type": "ENUM", "required": true,  "default": "pending",
+      "options": ["pending", "processed"] }
+  ],
+  "config": {}
+}

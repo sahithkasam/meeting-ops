@@ -1,0 +1,8 @@
+{
+  "name": "parser",
+  "description": "Extracts structured action items from a meeting transcript and outputs them as a JSON array.",
+  "instruction": { "$file": "instruction.md" },
+  "toolsets": [],
+  "visibility": "POD",
+  "permissions": { "grants": [] }
+}

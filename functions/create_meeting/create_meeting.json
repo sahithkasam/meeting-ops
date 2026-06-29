@@ -1,0 +1,11 @@
+{
+  "name": "create_meeting",
+  "description": "Creates a meetings row and returns the new meeting_id.",
+  "type": "API",
+  "visibility": "POD",
+  "code": { "$file": "code.py" },
+  "permissions": { "grants": [
+    { "resource_type": "datastore_table", "resource_name": "meetings",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] }
+  ] }
+}

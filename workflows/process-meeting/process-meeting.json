@@ -1,0 +1,108 @@
+{
+  "name": "process-meeting",
+  "description": "Parses a meeting transcript into action items and a follow-up draft. Functions handle all DB writes; agents focus on reasoning.",
+  "start": { "type": "MANUAL" },
+  "nodes": [
+    {
+      "id": "intake",
+      "type": "FORM",
+      "label": "Paste Meeting",
+      "config": {
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "meeting_title": {
+              "type": "string",
+              "title": "Meeting Title",
+              "description": "Short name for this meeting (e.g. 'Product Standup June 29')"
+            },
+            "participants": {
+              "type": "string",
+              "title": "Participants",
+              "description": "Comma-separated names of everyone in the meeting"
+            },
+            "transcript": {
+              "type": "string",
+              "title": "Meeting Notes / Transcript",
+              "description": "Paste the raw meeting notes or transcript here"
+            }
+          },
+          "required": ["meeting_title", "transcript"]
+        }
+      }
+    },
+    {
+      "id": "create_meeting",
+      "type": "FUNCTION",
+      "label": "Save Meeting",
+      "config": {
+        "function_name": "create_meeting",
+        "input_mapping": {
+          "meeting_title": { "type": "expression", "value": "intake.meeting_title" },
+          "participants":  { "type": "expression", "value": "intake.participants" },
+          "transcript":    { "type": "expression", "value": "intake.transcript" }
+        }
+      }
+    },
+    {
+      "id": "parse",
+      "type": "AGENT",
+      "label": "Extract Action Items",
+      "config": {
+        "agent_name": "parser",
+        "input_mapping": {
+          "meeting_title": { "type": "expression", "value": "intake.meeting_title" },
+          "participants":  { "type": "expression", "value": "intake.participants" },
+          "transcript":    { "type": "expression", "value": "intake.transcript" }
+        }
+      }
+    },
+    {
+      "id": "store_items",
+      "type": "FUNCTION",
+      "label": "Save Action Items",
+      "config": {
+        "function_name": "store_items",
+        "input_mapping": {
+          "meeting_id": { "type": "expression", "value": "create_meeting.meeting_id" },
+          "items_json":  { "type": "expression", "value": "parse.answer" }
+        }
+      }
+    },
+    {
+      "id": "draft",
+      "type": "AGENT",
+      "label": "Draft Follow-up",
+      "config": {
+        "agent_name": "drafter",
+        "input_mapping": {
+          "meeting_title": { "type": "expression", "value": "intake.meeting_title" },
+          "participants":  { "type": "expression", "value": "intake.participants" },
+          "items_json":    { "type": "expression", "value": "parse.answer" }
+        }
+      }
+    },
+    {
+      "id": "store_followup",
+      "type": "FUNCTION",
+      "label": "Save Follow-up",
+      "config": {
+        "function_name": "store_followup",
+        "input_mapping": {
+          "meeting_id":    { "type": "expression", "value": "create_meeting.meeting_id" },
+          "draft_message": { "type": "expression", "value": "draft.answer" }
+        }
+      }
+    },
+    { "id": "end", "type": "END", "label": "Done" }
+  ],
+  "edges": [
+    { "id": "e1", "source": "intake",         "target": "create_meeting" },
+    { "id": "e2", "source": "create_meeting",  "target": "parse" },
+    { "id": "e3", "source": "parse",           "target": "store_items" },
+    { "id": "e4", "source": "store_items",     "target": "draft" },
+    { "id": "e5", "source": "draft",           "target": "store_followup" },
+    { "id": "e6", "source": "store_followup",  "target": "end" }
+  ],
+  "visibility": "POD"
+}

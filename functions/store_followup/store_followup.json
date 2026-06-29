@@ -1,0 +1,11 @@
+{
+  "name": "store_followup",
+  "description": "Saves the drafter agent's follow-up message to the follow_ups table.",
+  "type": "API",
+  "visibility": "POD",
+  "code": { "$file": "code.py" },
+  "permissions": { "grants": [
+    { "resource_type": "datastore_table", "resource_name": "follow_ups",
+      "permission_ids": ["datastore.table.read", "datastore.record.read", "datastore.record.write"] }
+  ] }
+}

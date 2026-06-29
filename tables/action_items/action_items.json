@@ -1,0 +1,18 @@
+{
+  "name": "action_items",
+  "primary_key_column": "id",
+  "enable_rls": false,
+  "visibility": "POD",
+  "columns": [
+    { "name": "meeting_id", "type": "UUID", "required": true,
+      "foreign_key": { "references": "meetings.id" } },
+    { "name": "task",     "type": "TEXT", "required": true,  "max_length": 500 },
+    { "name": "owner",    "type": "TEXT", "required": false, "max_length": 120, "default": "Unassigned" },
+    { "name": "deadline", "type": "TEXT", "required": false, "max_length": 120, "default": "Not specified" },
+    { "name": "priority", "type": "ENUM", "required": true,  "default": "medium",
+      "options": ["high", "medium", "low"] },
+    { "name": "status",   "type": "ENUM", "required": true,  "default": "open",
+      "options": ["open", "in_progress", "done"] }
+  ],
+  "config": {}
+}
